@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#173b68"><meta name="description" content="Wani Traders quotation and product price manager">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Wani Traders Business App</title>
+<style>
+:root{--blue:#173b68;--ink:#172033;--muted:#64748b;--line:#d9e0ea;--bg:#f3f6fa}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:14px/1.45 system-ui,Arial;color:var(--ink)}
+header{background:var(--blue);color:white;padding:17px 15px}header h1{font-size:21px;margin:0}header p{margin:3px 0;color:#dbeafe;font-size:12px}
+main{max-width:920px;margin:auto;padding:12px 12px 35px}.panel{background:white;border:1px solid var(--line);border-radius:12px;padding:14px;margin:11px 0}
+h2{font-size:16px;color:var(--blue);margin:0 0 12px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+label{display:block;font-size:12px;color:var(--muted);font-weight:650;margin:0 0 4px}input,select,textarea{width:100%;min-width:0;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;background:white;color:var(--ink)}textarea{min-height:65px}
+button{background:var(--blue);color:white;border:0;border-radius:8px;padding:10px 13px;font-weight:700;font-size:13px}button.alt{background:#e8eef6;color:var(--blue)}button.red{background:#fee2e2;color:#991b1b}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.tabs{display:flex;gap:7px;overflow:auto;padding:10px 12px;background:#fff;border-bottom:1px solid var(--line)}.tabs button{white-space:nowrap}.tabs button.active{background:#dbeafe;color:#173b68}
+table{width:100%;border-collapse:collapse;min-width:610px}th,td{padding:7px 5px;border-bottom:1px solid var(--line);text-align:left}th{font-size:11px;color:var(--muted);background:#f8fafc}.scroll{overflow:auto}td input{padding:7px 5px}.right{text-align:right;white-space:nowrap}.muted{font-size:12px;color:var(--muted)}.hidden{display:none!important}
+.quote{background:#fff;padding:18px;border:1px solid var(--line);border-radius:8px}.qhead{display:flex;justify-content:space-between;gap:12px}.brand{font-size:23px;font-weight:850;color:var(--blue)}.meta{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}.totals{max-width:330px;margin:12px 0 0 auto}.totals div{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:6px}.grand{font-size:19px;font-weight:850;color:var(--blue)}.small{font-size:11px;color:var(--muted);font-weight:800;text-transform:uppercase}.saved{padding:10px;border:1px solid var(--line);border-radius:8px;margin:7px 0;display:flex;justify-content:space-between;gap:10px;align-items:center}
+@media(max-width:580px){.grid,.meta{grid-template-columns:1fr}.qhead{display:block}}
+@media print{body{background:white;font-size:10px}header,.tabs,.no-print,.panel:not(.printable){display:none!important}main{padding:0}.panel.printable{border:0;margin:0;padding:0}.quote{border:0;padding:0}table{min-width:0;font-size:9px}th,td{padding:5px 3px}@page{size:A4;margin:13mm}}
+</style></head>
+<body>
+<header><h1>Wani Traders</h1><p>Kishtwar · Quotations & Product Price Manager</p></header>
+<nav class="tabs no-print"><button class="active" data-tab="quote">New Quotation</button><button class="alt" data-tab="products">Product Prices</button><button class="alt" data-tab="saved">Saved Quotations</button><button class="alt" data-tab="settings">Shop Settings</button></nav>
+<main>
+<section id="quote" class="tab">
+<div class="panel no-print"><h2>Customer & quotation</h2><div class="grid">
+<div><label>Quotation number</label><input id="qno"></div><div><label>Date</label><input id="date" type="date"></div>
+<div><label>Customer name</label><input id="customer" placeholder="Customer / firm"></div><div><label>Customer mobile</label><input id="mobile" placeholder="Phone number"></div>
+<div><label>Customer address</label><input id="custaddr" placeholder="Optional"></div><div><label>Valid until</label><input id="valid" type="date"></div>
+<div><label>GST mode</label><select id="mode"><option value="extra">GST extra</option><option value="inclusive">GST inclusive</option><option value="none">No GST shown</option></select></div>
+<div><label>Discount (₹)</label><input id="discount" type="number" min="0" value="0"></div></div></div>
+<div class="panel no-print"><h2>Quotation items</h2><div class="grid"><div><label>Select saved product (optional)</label><select id="productpick"><option value="">Choose a product…</option></select></div><div style="align-self:end"><button id="addproduct" class="alt">Add selected product</button></div></div>
+<div class="scroll"><table><thead><tr><th>Description</th><th>Qty</th><th>Unit</th><th>Rate ₹</th><th>GST %</th><th class="right">Amount</th><th></th></tr></thead><tbody id="lines"></tbody></table></div>
+<div class="actions"><button id="addline" class="alt">+ Add item</button><button id="savequote">Save quotation</button><button id="pdf">Print / Save PDF</button></div>
+<p class="muted">GST rates must be checked for the actual product and HSN/SAC. In inclusive mode, GST is extracted from the entered rate.</p></div>
+<div class="panel printable"><div class="quote" id="paper">
+<div class="qhead"><div><div class="brand" id="pname">Wani Traders</div><div id="paddr">Kishtwar, Jammu & Kashmir</div><div id="pphone"></div><div id="pgstin"></div></div><div style="text-align:right"><b style="font-size:20px">QUOTATION</b><div id="pno"></div><div id="pdate"></div></div></div><hr style="border:0;border-top:2px solid #173b68;margin:13px 0">
+<div class="meta"><div><div class="small">Quotation to</div><b id="pcustomer">Customer</b><div id="pcustmore"></div></div><div><div class="small">Valid until</div><div id="pvalid"></div><div class="small" style="margin-top:7px">GST treatment</div><div id="pmode"></div></div></div>
+<div class="scroll"><table><thead><tr><th>#</th><th>Description</th><th class="right">Qty</th><th>Unit</th><th class="right">Rate</th><th class="right">Taxable</th><th class="right">GST</th><th class="right">Amount</th></tr></thead><tbody id="previewlines"></tbody></table></div>
+<div class="totals"><div><span>Subtotal</span><b id="psub"></b></div><div><span>Discount</span><b id="pdisc"></b></div><div><span>Taxable value</span><b id="ptaxable"></b></div><div><span>GST total</span><b id="ptax"></b></div><div class="grand"><span>Grand total</span><span id="ptotal"></span></div></div>
+<div style="margin-top:20px"><div class="small">Terms & conditions</div><div id="pterms" style="white-space:pre-line">1. Subject to stock availability.\n2. Delivery charges extra unless stated.\n3. Payment as mutually agreed.</div></div>
+<div style="display:flex;justify-content:space-between;margin-top:38px;gap:15px"><span>Customer acceptance: ______________</span><span style="text-align:right">For <b id="psign">Wani Traders</b><br><br>Authorised signature</span></div>
+</div></div>
+</section>
+<section id="products" class="tab hidden"><div class="panel"><h2>Product price list</h2><p class="muted">Add your real selling rates. Products are saved on this device and can be inserted into quotations.</p><div class="grid"><div><label>Product name</label><input id="prodname" placeholder="e.g. Heritage MR Plywood 19mm"></div><div><label>Category</label><select id="prodcat"><option>Berger Paints</option><option>Heritage Plywood</option><option>Fevicol / Adhesives</option><option>Plywood Hardware</option><option>Other</option></select></div><div><label>Unit</label><input id="produnit" value="Nos / Sheet / Tin"></div><div><label>Selling rate (₹)</label><input id="prodrate" type="number" min="0" step=".01"></div><div><label>GST %</label><input id="prodgst" type="number" min="0" max="100" value="18"></div></div><div class="actions"><button id="saveproduct">Save product</button></div><div id="productlist"></div></div></section>
+<section id="saved" class="tab hidden"><div class="panel"><h2>Saved quotations</h2><p class="muted">Saved quotations remain in this browser on this device.</p><div id="quotelist"></div></div></section>
+<section id="settings" class="tab hidden"><div class="panel"><h2>Shop details</h2><div class="grid"><div><label>Shop name</label><input id="shopname" value="Wani Traders"></div><div><label>Address</label><input id="shopaddr" value="Kishtwar, Jammu & Kashmir"></div><div><label>Mobile / WhatsApp</label><input id="shopphone" placeholder="Enter shop number"></div><div><label>GSTIN (if registered)</label><input id="shopgst" placeholder="Enter GSTIN"></div></div><div class="actions"><button id="savesettings">Save shop details</button></div><p class="muted">Your product list, quotations and shop details are stored locally in this browser. Export/backup is recommended before changing or clearing browser data.</p></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id), key='wani_traders_app_v1';
+let db=JSON.parse(localStorage.getItem(key)||'{"products":[],"quotes":[],"settings":{}}');
+const money=n=>'₹'+(Number(n)||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const get=id=>$(id).value.trim();
+function persist(){localStorage.setItem(key,JSON.stringify(db))}
+function nextNo(){let n=Number(localStorage.getItem('wtseq')||0)+1;localStorage.setItem('wtseq',n);return 'WT-'+String(n).padStart(4,'0')}
+function addLine(item={name:'',qty:1,unit:'Nos',rate:0,gst:18}){let tr=document.createElement('tr');tr.innerHTML=`<td><input class="nm" value="${esc(item.name)}" placeholder="Product description"></td><td><input class="qty" type="number" min="0" step=".01" value="${item.qty}"></td><td><input class="unit" value="${esc(item.unit)}"></td><td><input class="rate" type="number" min="0" step=".01" value="${item.rate}"></td><td><input class="gst" type="number" min="0" max="100" step=".01" value="${item.gst}"></td><td class="right amt">₹0.00</td><td><button class="red del" type="button">×</button></td>`;$('lines').appendChild(tr);tr.querySelectorAll('input').forEach(x=>x.addEventListener('input',render));tr.querySelector('.del').onclick=()=>{tr.remove();render()};render()}
+function lineData(){return [...$('lines').children].map(r=>({name:r.querySelector('.nm').value,qty:+r.querySelector('.qty').value||0,unit:r.querySelector('.unit').value,rate:+r.querySelector('.rate').value||0,gst:+r.querySelector('.gst').value||0}))}
+function quoteData(){return {qno:get('qno'),date:get('date'),customer:get('customer'),mobile:get('mobile'),custaddr:get('custaddr'),valid:get('valid'),mode:get('mode'),discount:+get('discount')||0,items:lineData()}}
+function render(){let mode=get('mode'),sum=0,taxable=0,tax=0,rows='';lineData().forEach((x,i)=>{let entered=x.qty*x.rate,base=entered,tx=0,total=entered;if(mode==='extra'){tx=entered*x.gst/100;total+=tx}else if(mode==='inclusive'&&x.gst){base=entered/(1+x.gst/100);tx=entered-base}sum+=total;taxable+=base;tax+=tx;let tr=$('lines').children[i];if(tr)tr.querySelector('.amt').textContent=money(total);rows+=`<tr><td>${i+1}</td><td>${esc(x.name)}</td><td class="right">${x.qty}</td><td>${esc(x.unit)}</td><td class="right">${money(x.rate)}</td><td class="right">${money(base)}</td><td class="right">${money(tx)}</td><td class="right">${money(total)}</td></tr>`});
+let disc=Math.min(Math.max(0,+get('discount')||0),sum),factor=sum?(sum-disc)/sum:0;
+$('pname').textContent=db.settings.name||'Wani Traders';$('paddr').textContent=db.settings.addr||'Kishtwar, Jammu & Kashmir';$('pphone').textContent=db.settings.phone?'Mobile: '+db.settings.phone:'';$('pgstin').textContent=db.settings.gst?'GSTIN: '+db.settings.gst:'';
+$('pno').textContent='No: '+get('qno');$('pdate').textContent='Date: '+get('date');$('pcustomer').textContent=get('customer')||'Customer';$('pcustmore').textContent=[get('mobile')?'Mobile: '+get('mobile'):'',get('custaddr')].filter(Boolean).join('\n');$('pvalid').textContent=get('valid');$('pmode').textContent=mode==='extra'?'GST extra':mode==='inclusive'?'GST inclusive':'No GST shown';
+$('previewlines').innerHTML=rows||'<tr><td colspan="8">No items added</td></tr>';$('psub').textContent=money(sum);$('pdisc').textContent=money(disc);$('ptaxable').textContent=money(taxable*factor);$('ptax').textContent=money(tax*factor);$('ptotal').textContent=money(sum-disc);$('psign').textContent=db.settings.name||'Wani Traders';
+}
+function showProducts(){ $('productpick').innerHTML='<option value="">Choose a product…</option>'+db.products.map((p,i)=>`<option value="${i}">${esc(p.name)} — ${money(p.rate)}</option>`).join('');$('productlist').innerHTML=db.products.map((p,i)=>`<div class="saved"><div><b>${esc(p.name)}</b><div class="muted">${esc(p.category)} · ${esc(p.unit)} · GST ${p.gst}% · ${money(p.rate)}</div></div><button class="red" onclick="deleteProduct(${i})">Delete</button></div>`).join('')||'<p class="muted">No products saved yet.</p>'}
+window.deleteProduct=i=>{db.products.splice(i,1);persist();showProducts()};
+function showQuotes(){$('quotelist').innerHTML=db.quotes.map((q,i)=>`<div class="saved"><div><b>${esc(q.qno)} · ${esc(q.customer||'Customer')}</b><div class="muted">${esc(q.date)} · ${money(q.total)}</div></div><div><button class="alt" onclick="loadQuote(${i})">Open</button> <button class="red" onclick="deleteQuote(${i})">Delete</button></div></div>`).join('')||'<p class="muted">No quotations saved yet.</p>'}
+window.loadQuote=i=>{let q=db.quotes[i];['qno','date','customer','mobile','custaddr','valid','mode','discount'].forEach(k=>$(k).value=q[k]??'');$('lines').innerHTML='';q.items.forEach(addLine);switchTab('quote');render()};
+window.deleteQuote=i=>{db.quotes.splice(i,1);persist();showQuotes()};
+function switchTab(id){document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('hidden',x.id!==id));document.querySelectorAll('.tabs button').forEach(b=>{b.classList.toggle('active',b.dataset.tab===id);b.classList.toggle('alt',b.dataset.tab!==id)});if(id==='products')showProducts();if(id==='saved')showQuotes()}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
+$('addline').onclick=()=>addLine();$('addproduct').onclick=()=>{let i=$('productpick').value;if(i==='')return;let p=db.products[+i];addLine({name:p.name,qty:1,unit:p.unit,rate:p.rate,gst:p.gst})};
+$('saveproduct').onclick=()=>{let p={name:get('prodname'),category:get('prodcat'),unit:get('produnit')||'Nos',rate:+get('prodrate')||0,gst:+get('prodgst')||0};if(!p.name){alert('Enter product name');return}db.products.push(p);persist();$('prodname').value='';$('prodrate').value='';showProducts()};
+$('savequote').onclick=()=>{let q=quoteData();if(!q.items.length||!q.items.some(x=>x.name)){alert('Add at least one item');return}let sum=0;q.items.forEach(x=>{let v=x.qty*x.rate;sum+=q.mode==='extra'?v*(1+x.gst/100):v});q.total=Math.max(0,sum-q.discount);let ix=db.quotes.findIndex(x=>x.qno===q.qno);if(ix>=0)db.quotes[ix]=q;else db.quotes.unshift(q);persist();alert('Quotation saved on this device.');showQuotes()};
+$('pdf').onclick=()=>{render();window.print()};
+$('savesettings').onclick=()=>{db.settings={name:get('shopname'),addr:get('shopaddr'),phone:get('shopphone'),gst:get('shopgst')};persist();render();alert('Shop details saved.')};
+['qno','date','customer','mobile','custaddr','valid','mode','discount'].forEach(id=>$(id).addEventListener('input',render));
+let d=new Date(),today=new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);$('date').value=today;$('valid').value=new Date(d.getTime()+7*86400000-d.getTimezoneOffset()*60000).toISOString().slice(0,10);$('qno').value=nextNo();
+$('shopname').value=db.settings.name||'Wani Traders';$('shopaddr').value=db.settings.addr||'Kishtwar, Jammu & Kashmir';$('shopphone').value=db.settings.phone||'';$('shopgst').value=db.settings.gst||'';
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+addLine();render();showProducts();
+</script></body></html>
